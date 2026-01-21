@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Data Kendaraan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container mt-5">
+        <h2 class="text-sm-start mb-4"><img src="https://img.icons8.com/?size=50&id=74359&format=png&color=009EFF" alt="icon folder"> Aplikasi Data Kendaraan</h2>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Pencarian</h4>
+                <div class="input-group">
+                    <input type="text" id="inputSearch" class="form-control" placeholder="Cari Nomor Registrasi, Nama Pemilik, Merk Kendaraan, Tahun, atau Warna">
+                    <button class="btn btn-secondary" onclick="cariData()">Cari</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="col d-flex justify-content-between mb-3">
+                    <h4 class="card-title">Data Kendaraan</h4>
+                    <button class="btn btn-sm btn-primary" onclick="bukaModal('tambah')">
+                        Tambah Data
+                    </button>
+                </div>
+
+                <div class="modal fade" id="modalKendaraan" tabindex="-1">
+                    <div class="modal-dialog modal-lg"> <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="modalLabel">Form Kendaraan</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form id="formKendaraan">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">No. Registrasi</label>
+                                            <input type="text" class="form-control" id="noReg">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Nama Pemilik</label>
+                                            <input type="text" class="form-control" id="namaPemilik">
+                                        </div>
+                                        
+                                        <div class="col-md-6">
+                                            <label class="form-label">Merk Kendaraan</label>
+                                            <input type="text" class="form-control" id="merk">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Tahun</label>
+                                            <input type="number" class="form-control" id="tahun"
+                                            oninput="javascript: if (this.value.length > 4) this.value = this.value.slice(0, 4);">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">CC (Silinder)</label>
+                                            <input type="number" class="form-control" id="cc">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label">Warna</label>
+                                            <select name="warna" id="warna" class="form-select mb-2">
+                                                <option value="" selected disabled> Pilih Warna</option>
+                                                <option value="Merah">Merah</option>
+                                                <option value="Hitam">Hitam</option>
+                                                <option value="Biru">Biru</option>
+                                                <option value="Abu-abu">Abu-abu</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Bahan Bakar</label>
+                                            <input type="text" class="form-control" id="bahanBakar">
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label">Alamat Lengkap</label>
+                                            <textarea class="form-control" id="alamat" rows="3"></textarea>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                <button type="button" class="btn btn-primary" id="btnSimpan" onclick="tambahData()">Simpan</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>No</th>
+                            <th>No. Registrasi</th>
+                            <th>Nama Pemilik</th>
+                            <th>Merk</th>
+                            <th>Tahun Pembuatan</th>
+                            <th>Kapasitas</th>
+                            <th>Warna</th>
+                            <th>Bahan Bakar</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelKendaraan">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalHapus" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Konfirmasi Hapus</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Apakah Anda yakin ingin menghapus data kendaraan <strong id="hapusNoRegText"></strong>?</p>
+                    <p class="text-danger small">*Data yang dihapus tidak dapat dikembalikan.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-danger" onclick="prosesHapus()">Ya, Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // URL API Backend Lokal
+        const API_URL = "http://localhost:8080/api/kendaraan";
+        let modeForm = ""; // tambah || edit
+
+        // --- FUNGSI Load Data (READ & SEARCH) ---
+        function loadData(keyword = "") {
+            let urlTarget = API_URL;
+            
+            // Jika ada keyword, tambahkan parameter pencarian
+            if (keyword !== "") {
+                urlTarget = API_URL + "?keyword=" + keyword;
+            }
+
+            $.ajax({
+                url: urlTarget,
+                method: "GET",
+                success: function(data) {
+                    let rows = "";
+                    let nomor = 0;
+                    if (data.length === 0) {
+                        rows = '<tr><td colspan="5" class="text-center">Data tidak ditemukan</td></tr>';
+                    } else {
+                        data.forEach(function(item) {
+                            // Perhatikan nama field harus sama persis dengan JSON Java (camelCase)
+                            nomor++;
+                            rows += `
+                                <tr>
+                                    <td>${nomor}</td>
+                                    <td><span class="badge bg-warning text-dark">${item.nomorRegistrasi}</span></td>
+                                    <td>${item.namaPemilik}</td>
+                                    <td>${item.merkKendaraan}</td>
+                                    <td>${item.tahunPembuatan}</td>
+                                    <td>${item.kapasitasSilinder} cc</td>
+                                    <td>${item.warna}</td>
+                                    <td>${item.bahanBakar}</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-info" onclick="bukaModal('detail','${item.nomorRegistrasi}')">Detail</button>
+                                        <button class="btn btn-sm btn-primary" onclick="bukaModal('edit','${item.nomorRegistrasi}')">Edit</button>
+                                        <button class="btn btn-sm btn-danger" onclick="bukaModalHapus('${item.nomorRegistrasi}')">Hapus</button>
+                                        
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    $("#tabelKendaraan").html(rows);
+                },
+                error: function(err) {
+                    console.error("Gagal ambil data", err);
+                    alert("Gagal koneksi ke server. Pastikan Backend nyala!");
+                }
+            });
+        }
+
+        // --- FUNGSI Buka Modal Form ---
+        function bukaModal(mode, nomorRegistrasi) {
+            modeForm = mode;
+            let judulModal = "";
+            if(modeForm === "tambah") {
+                judulModal = "Tambah Data Kendaraan";
+            } else if(modeForm === "edit") {
+                judulModal = "Edit Data Kendaraan";
+            } else if(modeForm === "detail") {
+                judulModal = "Detail Data Kendaraan";
+            }
+            $("#modalLabel").text(judulModal);
+
+            $("#btnSimpan").text(modeForm === "tambah" ? "Simpan" : "Update");
+            $("input, textarea, select").prop("disabled", false);
+            if (modeForm === "tambah") {
+                // Kosongkan form
+                $("#formKendaraan")[0].reset();
+                $("#btnSimpan").show();
+                $("#noReg").prop("disabled", false); // Enable PK
+            } else if (modeForm === "edit") {
+                // Ambil data berdasarkan nomorRegistrasi dan isi form
+                $.ajax({
+                    url: API_URL + "/" + nomorRegistrasi,
+                    method: "GET",
+                    success: function(data) {
+                        $("#noReg").val(data.nomorRegistrasi).prop("disabled", true); // Disable PK
+                        $("#namaPemilik").val(data.namaPemilik);
+                        $("#merk").val(data.merkKendaraan);
+                        $("#tahun").val(data.tahunPembuatan);
+                        $("#cc").val(data.kapasitasSilinder);
+                        $("#warna").val(data.warna);
+                        $("#bahanBakar").val(data.bahanBakar);
+                        $("#alamat").val(data.alamatPemilik);
+                        $("#btnSimpan").show();
+                    },
+                    error: function(err) {
+                        console.error(err);
+                        alert("Gagal ambil data untuk diedit.");
+                    }
+                });
+            } else if (mode === "detail") {
+                // Ambil data berdasarkan nomorRegistrasi dan isi form (semua disabled)
+                $.ajax({
+                    url: API_URL + "/" + nomorRegistrasi,
+                    method: "GET",
+                    success: function(data) {
+                        $("#noReg").val(data.nomorRegistrasi).prop("disabled", true);
+                        $("#namaPemilik").val(data.namaPemilik).prop("disabled", true);
+                        $("#merk").val(data.merkKendaraan).prop("disabled", true);
+                        $("#tahun").val(data.tahunPembuatan).prop("disabled", true);
+                        $("#cc").val(data.kapasitasSilinder).prop("disabled", true);
+                        $("#warna").val(data.warna).prop("disabled", true);
+                        $("#bahanBakar").val(data.bahanBakar).prop("disabled", true);
+                        $("#alamat").val(data.alamatPemilik).prop("disabled", true);
+                        $("#btnSimpan").hide(); // Sembunyikan tombol simpan
+                    },
+                    error: function(err) {
+                        console.error(err);
+                        alert("Gagal ambil data untuk dilihat.");
+                    }
+                });
+                $("input, textarea, select").prop("disabled", true);
+            }
+
+            // Tampilkan modal
+            var modal = new bootstrap.Modal(document.getElementById('modalKendaraan'));
+            modal.show();
+            
+        }
+
+        // --- FUNGSI Ambil Data untuk Isi Form ---
+        function dataForm(noReg) {
+            // Ambil data dari API berdasarkan noReg
+            $.ajax({
+                url: API_URL + "/" + noReg, 
+                method: 'GET',
+                success: function(item) {
+                    $('#noReg').val(item.nomorRegistrasi);
+                    $('#namaPemilik').val(item.namaPemilik);
+                    $('#alamat').val(item.alamatPemilik);
+                    $('#merk').val(item.merkKendaraan);
+                    $('#tahun').val(item.tahunPembuatan);
+                    $('#cc').val(item.kapasitasSilinder);
+                    $('#warna').val(item.warna);
+                    $('#bahanBakar').val(item.bahanBakar);
+                },
+                error: function() {
+                    alert('Gagal mengambil data');
+                }
+            });
+        }
+
+        // --- FUNGSI Tambah Data (CREATE) ---
+        function tambahData() {
+            let dataBaru = {
+                nomorRegistrasi: $("#noReg").val(),
+                namaPemilik: $("#namaPemilik").val(),
+                alamatPemilik: $("#alamat").val(),
+                merkKendaraan: $("#merk").val(),
+                kapasitasSilinder: $("#cc").val(),
+                tahunPembuatan: $("#tahun").val(),
+                warna: $("#warna").val(),
+                bahanBakar: $("#bahanBakar").val()
+            };
+
+            if (dataBaru.nomorRegistrasi === "" || dataBaru.namaPemilik === "") {
+                alert("Harap isi Nomor Registrasi dan Nama Pemilik!");
+                return; 
+            }
+
+            // Cek apakah tahun 4 digit dan masuk akal (misal antara 1900 - Tahun Sekarang + 1)
+            let currentYear = new Date().getFullYear();
+            if (dataForm.tahunPembuatan.length !== 4 || 
+                dataForm.tahunPembuatan < 1900 || 
+                dataForm.tahunPembuatan > (currentYear + 1)) {
+                
+                alert("Tahun pembuatan tidak valid! Harap masukkan 4 digit tahun yang benar.");
+                return; // Stop proses
+            }
+            
+            let methodType = modeForm === "tambah" ? "POST" : "PUT";
+            urlTarget = API_URL;
+            if (modeForm === "edit") {
+                urlTarget = API_URL + "/" + dataBaru.nomorRegistrasi;
+            }
+            $.ajax({
+                url: urlTarget,
+                method: methodType,
+                contentType: "application/json",
+                data: JSON.stringify(dataBaru),
+                success: function(response) {
+                    alert("Data berhasil disimpan!"); bootstrap.Modal.getInstance(document.getElementById('modalKendaraan')).hide();
+                    loadData(); // Refresh tabel
+                },
+                error: function(err) {
+                    console.error(err);
+                    alert("Gagal simpan. Cek Console browser untuk detail.");
+                }
+            });
+        }
+
+        // --- FUNGSI Hapus Data (DELETE) ---
+        function bukaModalHapus(noReg) {
+            noRegHapus = noReg;
+            $("#hapusNoRegText").text(noReg); // Tampilkan ID di teks modal
+            $("#modalHapus").modal("show"); // Tampilkan modal
+        }
+
+        function prosesHapus() {
+            if (!noRegHapus) return;
+
+            $.ajax({
+                url: API_URL + "/" + noRegHapus,
+                method: "DELETE",
+                success: function() {
+                    $("#modalHapus").modal("hide"); // Tutup modal
+                    loadData(); // Refresh tabel
+                    // Opsional: Tampilkan notifikasi sukses kecil (Toast)
+                },
+                error: function(err) {
+                    alert("Gagal menghapus data. Mungkin data sudah tidak ada.");
+                    $("#modalHapus").modal("hide");
+                }
+            });
+        }
+
+        // --- FUNGSI Pencarian Data ---
+        function cariData() {
+            let keyword = $("#inputSearch").val();
+            loadData(keyword);
+        }
+
+        // Enter key support untuk search
+        $("#inputSearch").on('keypress', function (e) {
+            if (e.which === 13) cariData();
+        });
+
+        // Jalan saat pertama dibuka
+        $(document).ready(function() {
+            loadData();
+        });
+    </script>
+</body>
+</html>
